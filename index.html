@@ -23,7 +23,7 @@
 </head>
 <body>
 <main><div id="box" aria-live="polite"></div></main>
-<button id="music" type="button">🎵 Play song</button>
+<button id="music" type="button">🎵 Tap for song</button>
 <canvas id="c" aria-hidden="true"></canvas>
 <script>
 const langs = [
@@ -151,6 +151,18 @@ btn.addEventListener('click', e=>{
   ac = new (window.AudioContext || window.webkitAudioContext)();
   out = ac.createGain(); out.connect(ac.destination);
   mp3.play().catch(()=>{ if(playing && ac) playTune(); });
+});
+
+// Autoplay: start right away if the browser allows it, otherwise on the first tap anywhere
+mp3.play().then(()=>{
+  if(ac) return; // the tap got there first
+  playing = true; btn.textContent = '🔇 Stop song';
+}).catch(()=>{});
+let started = false;
+btn.addEventListener('click', ()=>{ started = true; });
+document.addEventListener('click', ()=>{
+  if(!started && !playing) btn.click();
+  started = true;
 });
 </script>
 </body>
