@@ -11,17 +11,19 @@
   body{background:linear-gradient(#2b1143,#7a2a62 55%,#f08a8a);color:#fff;font-family:system-ui,sans-serif;text-align:center;cursor:pointer}
   canvas{position:fixed;inset:0;width:100%;height:100%}
   main{position:relative;height:56%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-shadow:0 2px 16px #2b1143}
-  #box{transition:opacity .5s,transform .5s}
+  #box{transition:opacity .25s,transform .25s}
   #box.out{opacity:0;transform:translateY(12px)}
   .ml{font:700 clamp(1.5rem,7vw,3.4rem)/1.5 "Noto Sans Malayalam",sans-serif}
   .en{font:700 clamp(2.4rem,11vw,5.5rem)/1.3 "Dancing Script",cursive;color:#ffd9e6}
   .big{font-size:clamp(1.9rem,8.5vw,4.2rem);font-weight:700;line-height:1.5}
   .lang{margin-top:10px;font-size:.95rem;opacity:.85;letter-spacing:.06em}
+  #music{position:fixed;z-index:1;top:calc(12px + env(safe-area-inset-top));right:12px;border:0;border-radius:99px;padding:10px 16px;background:#fff3;color:#fff;font:600 .95rem system-ui,sans-serif;cursor:pointer}
   .name{font:700 clamp(2rem,8vw,3.5rem) "Dancing Script",cursive;color:#ffd9e6}
 </style>
 </head>
 <body>
 <main><div id="box" aria-live="polite"></div></main>
+<button id="music" type="button">🎵 Tap for song</button>
 <canvas id="c" aria-hidden="true"></canvas>
 <script>
 const langs = [
@@ -51,11 +53,11 @@ function next(){
     box.innerHTML = i < 0 ? first :
       `<div class="big" dir="auto">${langs[i][1]}</div><div class="name">Devu ❤</div><div class="lang">${langs[i][0]}</div>`;
     box.classList.remove('out');
-    timer = setTimeout(next, i < 0 ? 6000 : 2200);
-  }, 500);
+    timer = setTimeout(next, i < 0 ? 3000 : 1100);
+  }, 250);
 }
 box.innerHTML = first;
-timer = setTimeout(next, 6000);
+timer = setTimeout(next, 3000);
 addEventListener('click', next);
 
 const c = document.getElementById('c'), x = c.getContext('2d');
@@ -116,6 +118,52 @@ function draw(now){
 }
 addEventListener('resize', ()=>{ resize(); if(still) draw(start); });
 resize(); requestAnimationFrame(draw);
+
+// Song: uses song.mp3 if it sits next to this page, else plays a built-in music-box tune
+const btn = document.getElementById('music'), mp3 = new Audio('song.mp3');
+mp3.loop = true;
+const tune = [ // [MIDI note, beats]
+ [76,1],[79,1],[84,2],[83,1],[79,1],[81,2],[77,1],[81,1],[84,2],[83,1],[81,1],[79,2],
+ [76,1],[79,1],[84,2],[86,1],[84,1],[81,2],[77,1],[81,1],[79,1],[74,1],[72,4]
+];
+const bass = [48,43,41,43,48,45,41,48];
+let ac, out, loop, playing = false;
+function note(n,at,len,vol){
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'triangle'; o.frequency.value = 440*2**((n-69)/12);
+  g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(vol,at+.02);
+  g.gain.exponentialRampToValueAtTime(.001,at+len+.5);
+  o.connect(g).connect(out); o.start(at); o.stop(at+len+.6);
+}
+function playTune(){
+  const beat = .38; let at = ac.currentTime+.05;
+  bass.forEach((n,k)=>note(n, at+k*4*beat, 4*beat, .1));
+  let t = at;
+  for(const [n,b] of tune){ note(n,t,b*beat,.18); t += b*beat; }
+  loop = setTimeout(playTune, (t-ac.currentTime)*1000);
+}
+function stop(){ mp3.pause(); clearTimeout(loop); if(ac){ ac.close(); ac = null; } }
+btn.addEventListener('click', e=>{
+  e.stopPropagation();
+  playing = !playing;
+  btn.textContent = playing ? '🔇 Stop song' : '🎵 Play song';
+  if(!playing) return stop();
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  out = ac.createGain(); out.connect(ac.destination);
+  mp3.play().catch(()=>{ if(playing && ac) playTune(); });
+});
+
+// Autoplay: start right away if the browser allows it, otherwise on the first tap anywhere
+mp3.play().then(()=>{
+  if(ac) return; // the tap got there first
+  playing = true; btn.textContent = '🔇 Stop song';
+}).catch(()=>{});
+let started = false;
+btn.addEventListener('click', ()=>{ started = true; });
+document.addEventListener('click', ()=>{
+  if(!started && !playing) btn.click();
+  started = true;
+});
 </script>
 </body>
 </html>
