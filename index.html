@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>I love you Devu</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Noto+Sans+Malayalam:wght@700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{background:linear-gradient(#2b1143,#7a2a62 55%,#f08a8a);color:#fff;font-family:system-ui,sans-serif;text-align:center;cursor:pointer}
+  canvas{position:fixed;inset:0;width:100%;height:100%}
+  main{position:relative;height:56%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-shadow:0 2px 16px #2b1143}
+  #box{transition:opacity .5s,transform .5s}
+  #box.out{opacity:0;transform:translateY(12px)}
+  .ml{font:700 clamp(1.5rem,7vw,3.4rem)/1.5 "Noto Sans Malayalam",sans-serif}
+  .en{font:700 clamp(2.4rem,11vw,5.5rem)/1.3 "Dancing Script",cursive;color:#ffd9e6}
+  .big{font-size:clamp(1.9rem,8.5vw,4.2rem);font-weight:700;line-height:1.5}
+  .lang{margin-top:10px;font-size:.95rem;opacity:.85;letter-spacing:.06em}
+  .name{font:700 clamp(2rem,8vw,3.5rem) "Dancing Script",cursive;color:#ffd9e6}
+</style>
+</head>
+<body>
+<main><div id="box" aria-live="polite"></div></main>
+<canvas id="c" aria-hidden="true"></canvas>
+<script>
+const langs = [
+ ["Hindi","मुझे तुमसे प्यार है"],["Tamil","நான் உன்னை காதலிக்கிறேன்"],["Telugu","నేను నిన్ను ప్రేమిస్తున్నాను"],
+ ["Kannada","ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ"],["Urdu","مجھے تم سے محبت ہے"],["Bengali","আমি তোমাকে ভালোবাসি"],
+ ["Marathi","माझं तुझ्यावर प्रेम आहे"],["Gujarati","હું તને પ્રેમ કરું છું"],["Punjabi","ਮੈਨੂੰ ਤੇਰੇ ਨਾਲ ਪਿਆਰ ਹੈ"],
+ ["Odia","ମୁଁ ତୁମକୁ ଭଲ ପାଏ"],["Assamese","মই তোমাক ভাল পাওঁ"],["Nepali","म तिमीलाई माया गर्छु"],["Sinhala","මම ඔයාට ආදරෙයි"],
+ ["Arabic","أحبكِ"],["Persian","دوستت دارم"],["Turkish","Seni seviyorum"],["Hebrew","אני אוהב אותך"],
+ ["French","Je t’aime"],["Spanish","Te amo"],["Portuguese","Eu te amo"],["Italian","Ti amo"],["German","Ich liebe dich"],
+ ["Dutch","Ik hou van jou"],["Swedish","Jag älskar dig"],["Norwegian","Jeg elsker deg"],["Danish","Jeg elsker dig"],
+ ["Finnish","Minä rakastan sinua"],["Icelandic","Ég elska þig"],["Irish","Is breá liom tú"],["Welsh","Rwy’n dy garu di"],
+ ["Russian","Я люблю тебя"],["Ukrainian","Я кохаю тебе"],["Polish","Kocham cię"],["Czech","Miluji tě"],["Hungarian","Szeretlek"],
+ ["Romanian","Te iubesc"],["Greek","Σ’ αγαπώ"],["Albanian","Të dua"],["Serbian","Волим те"],["Armenian","Ես սիրում եմ քեզ"],
+ ["Georgian","მე შენ მიყვარხარ"],["Chinese","我爱你"],["Japanese","愛してる"],["Korean","사랑해"],["Thai","ฉันรักเธอ"],
+ ["Vietnamese","Anh yêu em"],["Indonesian","Aku cinta kamu"],["Malay","Saya sayang awak"],["Filipino","Mahal kita"],
+ ["Khmer","ខ្ញុំស្រលាញ់អ្នក"],["Burmese","မင်းကို ချစ်တယ်"],["Mongolian","Би чамд хайртай"],["Swahili","Nakupenda"],
+ ["Amharic","እወድሻለሁ"],["Zulu","Ngiyakuthanda"],["Afrikaans","Ek is lief vir jou"],["Hawaiian","Aloha wau iā ʻoe"],["Esperanto","Mi amas vin"]
+];
+const box = document.getElementById('box');
+const first = '<div class="ml" lang="ml">ദേവൂ, ഞാൻ നിന്നെ<br>സ്നേഹിക്കുന്നു</div><div class="en">I love you, Devu</div>';
+let i = -1, timer;
+function next(){
+  clearTimeout(timer);
+  box.classList.add('out');
+  timer = setTimeout(()=>{
+    i = i >= langs.length-1 ? -1 : i+1;
+    box.innerHTML = i < 0 ? first :
+      `<div class="big" dir="auto">${langs[i][1]}</div><div class="name">Devu ❤</div><div class="lang">${langs[i][0]}</div>`;
+    box.classList.remove('out');
+    timer = setTimeout(next, i < 0 ? 6000 : 2200);
+  }, 500);
+}
+box.innerHTML = first;
+timer = setTimeout(next, 6000);
+addEventListener('click', next);
+
+const c = document.getElementById('c'), x = c.getContext('2d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const colors = [['#ff4d6d','#c9184a'],['#ff8fab','#e05780'],['#ffd166','#f4a11d'],['#c77dff','#8e3fd1'],['#fff0f3','#f5b8c8']];
+let W, H, tulips = [], petals = [], start = performance.now();
+function resize(){
+  const d = devicePixelRatio || 1;
+  W = innerWidth; H = innerHeight; c.width = W*d; c.height = H*d; x.setTransform(d,0,0,d,0,0);
+  const n = Math.max(7, Math.round(W/55));
+  tulips = Array.from({length:n}, (_,k)=>({
+    x:(k+.5)*W/n + (Math.random()-.5)*20, h:H*(.14+Math.random()*.24), s:.75+Math.random()*.5,
+    col:colors[k%colors.length], delay:Math.random()*2.5, phase:Math.random()*7
+  })).sort((a,b)=>b.h-a.h);
+  petals = Array.from({length:30}, ()=>({x:Math.random()*W, y:Math.random()*H, v:.3+Math.random()*.7, a:Math.random()*7, col:colors[Math.random()*2|0][0]}));
+}
+const ease = t => 1-Math.pow(1-Math.min(Math.max(t,0),1),3);
+function leaf(px,py,dir,len){
+  x.fillStyle = dir<0 ? '#2d8a57' : '#38a169';
+  x.beginPath(); x.moveTo(px,py);
+  x.quadraticCurveTo(px+dir*len*.7, py-len*.3, px+dir*len*.55, py-len);
+  x.quadraticCurveTo(px+dir*len*.08, py-len*.55, px,py); x.fill();
+}
+function head(px,py,s,col,open){
+  x.save(); x.translate(px,py); x.scale(s,s);
+  const o = 6+open*9;
+  x.fillStyle = col[1];
+  x.beginPath(); x.moveTo(-14,-10); x.quadraticCurveTo(0,-62,14,-10); x.fill();
+  x.fillStyle = col[0];
+  for(const d of [-1,1]){
+    x.beginPath(); x.moveTo(0,4);
+    x.bezierCurveTo(d*28,0, d*26,-28, d*o+d*6,-42);
+    x.bezierCurveTo(d*4,-30, -d*8,-14, 0,4); x.fill();
+  }
+  x.restore();
+}
+function draw(now){
+  const t = (now-start)/1000;
+  x.clearRect(0,0,W,H);
+  for(const p of petals){
+    if(!still){ p.y += p.v; p.x += Math.sin(t+p.a)*.6; if(p.y>H+10){p.y=-10; p.x=Math.random()*W;} }
+    x.fillStyle = p.col; x.globalAlpha = .7;
+    x.beginPath(); x.ellipse(p.x,p.y,6,3.5,p.a+t*.6,0,7); x.fill();
+  }
+  x.globalAlpha = 1;
+  for(const f of tulips){
+    const g = still ? 1 : ease((t-f.delay)/3);
+    if(!g) continue;
+    const sway = still ? 0 : Math.sin(t*1.3+f.phase)*9*g;
+    const base = H+5, tx = f.x+sway, ty = base-f.h*g;
+    x.strokeStyle = '#2f855a'; x.lineWidth = 4*f.s; x.lineCap = 'round';
+    x.beginPath(); x.moveTo(f.x,base); x.quadraticCurveTo(f.x, base-f.h*g*.5, tx,ty); x.stroke();
+    leaf(f.x,base,-1,f.h*g*.55); leaf(f.x,base,1,f.h*g*.4);
+    const bloom = still ? 1 : ease((t-f.delay-2)/2.5);
+    head(tx,ty,f.s*(.35+.65*g),f.col,bloom);
+  }
+  if(!still) requestAnimationFrame(draw);
+}
+addEventListener('resize', ()=>{ resize(); if(still) draw(start); });
+resize(); requestAnimationFrame(draw);
+</script>
+</body>
+</html>
