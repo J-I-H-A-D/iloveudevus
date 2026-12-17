@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Devu's tulip garden</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,sans-serif}
+body{min-height:100vh;min-height:100dvh;background:linear-gradient(#2b1143,#7a2a62 60%,#f08a8a);color:#fff;text-align:center;padding:16px}
+main{max-width:420px;margin:auto}
+h1{font-size:1.5rem}
+#score{margin:6px 0;opacity:.85}
+#msg{min-height:4.2em;display:flex;align-items:center;justify-content:center;font-size:1.15rem;color:#ffd9e6}
+#tools{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+button{border:0;cursor:pointer;color:#fff;background:#fff2;border-radius:14px}
+#tools button{padding:10px 16px;font-size:1rem}
+#tools button.on{background:#ff4d6d}
+#bed{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pot{aspect-ratio:1;background:#5b3424;font-size:2.8rem;position:relative}
+.pot small{position:absolute;left:0;right:0;bottom:4px;font-size:.75rem}
+#again{display:none;margin:14px auto;padding:12px 22px;font-size:1rem;background:#ff4d6d}
+</style>
+</head>
+<body>
+<main>
+<h1>🌷 Devu's tulip garden</h1>
+<div id="score"></div>
+<div id="msg" aria-live="polite">Plant a seed, water it, then pick the tulip to read a note.</div>
+<div id="tools"></div>
+<div id="bed"></div>
+<button id="again">Play again</button>
+</main>
+<script>
+const notes=["You make ordinary days feel special.","ദേവൂ, ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു","Your smile is my favourite thing.","I'm lucky to know you.","You are my calm and my happiness.","I'd choose you again and again.","Every flower here is for you.","Thank you for being you."];
+const $=id=>document.getElementById(id);
+const tools={plant:'🌰 Plant',water:'💧 Water',pick:'✂️ Pick'};
+let tool,picked,pots;
+for(const k in tools){
+  const b=document.createElement('button'); b.textContent=tools[k]; b.dataset.k=k;
+  b.onclick=()=>use(k); $('tools').appendChild(b);
+}
+function use(k){ tool=k; for(const b of $('tools').children) b.classList.toggle('on',b.dataset.k===k); }
+const say=t=>$('msg').textContent=t;
+function show(p){
+  p.el.innerHTML=['','🌰','🌱','🌿','🌷'][p.stage]+(p.stage>0&&p.stage<4?`<small>${p.wet?'growing…':'thirsty 💧'}</small>`:'');
+  p.el.setAttribute('aria-label',['empty pot','seed','sprout','bud plant','tulip'][p.stage]);
+}
+function tap(p){
+  if(picked===notes.length) return;
+  if(tool==='plant'){ if(p.stage) return say('This pot is already busy.'); p.stage=1; say('Planted! Now water it.'); }
+  else if(tool==='water'){
+    if(!p.stage) return say('Plant a seed here first.');
+    if(p.stage===4) return say('It has bloomed. Pick it!');
+    if(p.wet) return;
+    p.wet=true; say('Watered 💦');
+    p.timer=setTimeout(()=>{p.wet=false;p.stage++;show(p);if(p.stage===4)say('A tulip bloomed! 🌷')},1800);
+  } else {
+    if(p.stage!==4) return say('Not ready to pick yet.');
+    p.stage=0; say(notes[picked++]); score();
+    if(picked===notes.length){
+      $('again').style.display='block';
+      pots.forEach(q=>{clearTimeout(q.timer);q.stage=4;show(q)});
+      setTimeout(()=>say('I love you, Devu ❤'),3000);
+    }
+  }
+  show(p);
+}
+const score=()=>$('score').textContent=`Love notes: ${picked} / ${notes.length}`;
+function reset(){
+  if(pots) pots.forEach(p=>clearTimeout(p.timer));
+  picked=0; $('bed').innerHTML=''; $('again').style.display='none'; use('plant'); score();
+  pots=Array.from({length:9},()=>{
+    const el=document.createElement('button'); el.className='pot';
+    const p={el,stage:0,wet:false}; el.onclick=()=>tap(p); $('bed').appendChild(el); show(p); return p;
+  });
+}
+$('again').onclick=()=>{reset();say('Plant a seed to begin.')};
+reset();
+</script>
+</body>
+</html>
