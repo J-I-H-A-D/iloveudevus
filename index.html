@@ -18,6 +18,7 @@
   .big{font-size:clamp(1.9rem,8.5vw,4.2rem);font-weight:700;line-height:1.5}
   .lang{margin-top:10px;font-size:.95rem;opacity:.85;letter-spacing:.06em}
   #music{position:fixed;z-index:1;top:calc(12px + env(safe-area-inset-top));right:12px;border:0;border-radius:99px;padding:10px 16px;background:#fff3;color:#fff;font:600 .95rem system-ui,sans-serif;cursor:pointer}
+  #yt{position:fixed;z-index:1;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:200px;height:200px;border:0;border-radius:16px;box-shadow:0 4px 24px #0006}
   .name{font:700 clamp(2rem,8vw,3.5rem) "Dancing Script",cursive;color:#ffd9e6}
 </style>
 </head>
@@ -119,38 +120,19 @@ function draw(now){
 addEventListener('resize', ()=>{ resize(); if(still) draw(start); });
 resize(); requestAnimationFrame(draw);
 
-// Song: uses song.mp3 if it sits next to this page, else plays a built-in music-box tune
-const btn = document.getElementById('music'), mp3 = new Audio('song.mp3');
-mp3.loop = true;
-const tune = [ // [MIDI note, beats]
- [76,1],[79,1],[84,2],[83,1],[79,1],[81,2],[77,1],[81,1],[84,2],[83,1],[81,1],[79,2],
- [76,1],[79,1],[84,2],[86,1],[84,1],[81,2],[77,1],[81,1],[79,1],[74,1],[72,4]
-];
-const bass = [48,43,41,43,48,45,41,48];
-let ac, out, loop, playing = false;
-function note(n,at,len,vol){
-  const o = ac.createOscillator(), g = ac.createGain();
-  o.type = 'triangle'; o.frequency.value = 440*2**((n-69)/12);
-  g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(vol,at+.02);
-  g.gain.exponentialRampToValueAtTime(.001,at+len+.5);
-  o.connect(g).connect(out); o.start(at); o.stop(at+len+.6);
-}
-function playTune(){
-  const beat = .38; let at = ac.currentTime+.05;
-  bass.forEach((n,k)=>note(n, at+k*4*beat, 4*beat, .1));
-  let t = at;
-  for(const [n,b] of tune){ note(n,t,b*beat,.18); t += b*beat; }
-  loop = setTimeout(playTune, (t-ac.currentTime)*1000);
-}
-function stop(){ mp3.pause(); clearTimeout(loop); if(ac){ ac.close(); ac = null; } }
+// Song: plays through YouTube's own player, which has to stay visible
+const btn = document.getElementById('music'), ID = 'kNbHnP8qItc';
+let player;
 btn.addEventListener('click', e=>{
   e.stopPropagation();
-  playing = !playing;
-  btn.textContent = playing ? '🔇 Stop song' : '🎵 Play song';
-  if(!playing) return stop();
-  ac = new (window.AudioContext || window.webkitAudioContext)();
-  out = ac.createGain(); out.connect(ac.destination);
-  mp3.play().catch(()=>{ if(playing && ac) playTune(); });
+  if(player){ player.remove(); player = null; btn.textContent = '🎵 Play song'; return; }
+  player = document.createElement('iframe');
+  player.id = 'yt'; player.title = 'Our song';
+  player.allow = 'autoplay; encrypted-media';
+  player.referrerPolicy = 'strict-origin-when-cross-origin';
+  player.src = `https://www.youtube.com/embed/${ID}?autoplay=1&loop=1&playlist=${ID}&playsinline=1`;
+  document.body.appendChild(player);
+  btn.textContent = '🔇 Stop song';
 });
 </script>
 </body>
